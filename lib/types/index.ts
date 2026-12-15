@@ -1,56 +1,81 @@
 // ============================================================
-// 知心 (ZhiXin) — Shared TypeScript type definitions
+// 知心 (ZhiXin) — Shared types
 // ============================================================
 
 export type WisemanType = 'default' | 'sushi' | 'wangyangming' | 'socrates';
 
+export type MessageRole = 'user' | 'assistant' | 'system';
+
 export interface Message {
   id: string;
   conversationId: string;
-  role: 'user' | 'assistant' | 'system';
+  role: MessageRole;
   content: string;
-  emotionTags?: string[];
-  metadata?: Record<string, unknown>;
   createdAt: string;
+  /** 情绪标签（中文），由分析服务写入 */
+  emotionTags?: string[];
+  /** 用户点选的“此刻心情”，作为分析提示 */
+  moodHint?: string;
+  /** 该条回复失败，可重试 */
+  failed?: boolean;
 }
 
-export interface Conversation {
+export interface ConversationMeta {
   id: string;
-  userId: string;
   wisemanType: WisemanType;
-  title: string | null;
-  status: 'active' | 'archived';
+  title: string;
   updatedAt: string;
-  preview?: string;
+  messageCount: number;
+}
+
+export interface DailyMood {
+  /** YYYY-MM-DD */
+  date: string;
+  /** 1–10，按当日多次对话取平均并四舍五入到 0.1 */
+  moodScore: number;
+  /** 当日样本数 */
+  samples: number;
+  /** 当日出现过的情绪标签（去重） */
+  emotionTags: string[];
+  /** 最近一条深层需求摘要 */
+  note?: string;
 }
 
 export interface MemoryEntry {
   id: string;
-  userId: string;
   summary: string;
   keywords: string[];
-  emotion: string | null;
+  emotion: string;
+  /** 1–5 */
   significance: number;
-  sourceConversationId: string | null;
   createdAt: string;
 }
 
-export interface DailyMood {
-  id: string;
-  userId: string;
-  date: string;
-  moodScore: number;
-  emotionTags: string[];
-  note?: string;
-}
+export type MilestoneType = 'first_chat' | 'streak' | 'growth' | 'insight' | 'volume';
 
 export interface Milestone {
   id: string;
-  userId: string;
   title: string;
-  description: string | null;
-  milestoneType: 'streak' | 'mood_improvement' | 'insight' | 'first_chat' | 'custom';
+  description: string;
   date: string;
+  type: MilestoneType;
+}
+
+export interface DashboardStats {
+  totalConversations: number;
+  totalMessages: number;
+  currentStreak: number;
+  trackedDays: number;
+  averageMood: number;
+  topEmotion: string;
+  moodTrend: 'improving' | 'stable' | 'declining';
+}
+
+export interface MonthlyReview {
+  /** YYYY-MM */
+  month: string;
+  content: string;
+  createdAt: string;
 }
 
 export interface DashboardData {
@@ -58,39 +83,22 @@ export interface DashboardData {
   milestones: Milestone[];
   stats: DashboardStats;
   monthlyReview: MonthlyReview | null;
-}
-
-export interface DashboardStats {
-  totalConversations: number;
-  currentStreak: number;
-  averageMood: number;
-  topEmotion: string;
-  moodTrend: 'improving' | 'stable' | 'declining';
-}
-
-export interface MonthlyReview {
-  yearMonth: string;
-  content: string;
-  generatedAt: string;
+  emotionDistribution: { tag: string; count: number }[];
 }
 
 export interface EmotionAnalysis {
   primaryEmotion: string;
   secondaryEmotions: string[];
   intensity: number;
+  moodScore: number;
   keywords: string[];
-  cognitivePattern?: string;
-  interventionStrategy?: string;
+  cognitivePattern: string | null;
+  needSummary: string;
 }
 
-export interface WisemanPersona {
-  id: WisemanType;
-  name: string;
-  subtitle: string;
-  description: string;
-  icon: string;
-  color: string;
-  bgGradient: string;
-  triggerKeywords: string[];
-  introMessage: string;
+export interface MemoryExtraction {
+  summary: string;
+  keywords: string[];
+  emotion: string;
+  significance: number;
 }

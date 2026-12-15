@@ -13,7 +13,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={cn(
           'inline-flex items-center justify-center gap-2 rounded-2xl font-medium cursor-pointer',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--warm)] focus-visible:ring-offset-2',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--warm-ink)] focus-visible:ring-offset-2',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           {
             'bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 shadow-sm':

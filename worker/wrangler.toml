@@ -1,0 +1,9 @@
+name = "zhixin-ai-proxy"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+# 密钥不要写在这里：
+#   npx wrangler secret put DEEPSEEK_API_KEY --config worker/wrangler.toml
+[vars]
+ALLOWED_ORIGINS = "https://yisuoyanyu-001.github.io,http://localhost:3000,http://127.0.0.1:3000"
+RATE_LIMIT = "40"

@@ -21,7 +21,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             'flex h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm',
             'placeholder:text-[var(--muted-foreground)] placeholder:text-sm',
-            'focus:outline-none focus:ring-2 focus:ring-[var(--warm)] focus:border-transparent',
+            'focus:outline-none focus:ring-2 focus:ring-[var(--warm-ink)] focus:border-transparent',
             'disabled:opacity-50 disabled:cursor-not-allowed',
             error && 'border-red-300 focus:ring-red-300',
             className

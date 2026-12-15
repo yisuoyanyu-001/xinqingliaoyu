@@ -1,28 +1,26 @@
-import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
-
 export const metadata: Metadata = {
-  title: '知心 — AI情绪陪伴工具',
+  title: '知心 — AI 情绪陪伴工具',
   description:
-    '一个记得你、理解你、还能请来苏轼陪你聊天的AI情绪陪伴工具。基于心理学与人文学科洞察，帮助你探索内心、追踪成长。',
-  keywords: ['情绪陪伴', 'AI对话', '心理健康', '自我成长', '苏轼', '王阳明', '苏格拉底'],
+    '一个记得你说过的话、会陪着你看清情绪的 AI 陪伴工具。还能请来苏轼、王阳明、苏格拉底，换一个角度看眼前的事。',
+  keywords: ['情绪陪伴', 'AI 对话', '心理健康', '自我成长', '苏轼', '王阳明', '苏格拉底'],
+  applicationName: '知心',
   openGraph: {
-    title: '知心 — AI情绪陪伴工具',
-    description: '一个记得你、理解你、还能请来千年智者陪你聊天的AI情绪陪伴工具',
+    title: '知心 — AI 情绪陪伴工具',
+    description: '一个记得你说过的话、会陪着你慢慢看清情绪的 AI 陪伴工具',
     type: 'website',
     locale: 'zh_CN',
+    siteName: '知心',
   },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#faf8f5',
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -31,10 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="zh-CN"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="zh-CN" className="h-full">
       <body className="min-h-full bg-[var(--background)] text-[var(--foreground)]">
         {children}
       </body>

@@ -3,43 +3,51 @@
 import { cn } from '@/lib/utils/cn';
 import { PERSONA_META } from '@/lib/ai/prompts';
 import type { WisemanType } from '@/lib/types';
+import { PersonaIcon } from '@/components/chat/PersonaIcon';
 
-interface WisemanSelectorProps {
+const ORDER: WisemanType[] = ['default', 'sushi', 'wangyangming', 'socrates'];
+
+export function WisemanSelector({
+  selected,
+  onSelect,
+  disabled,
+}: {
   selected: WisemanType;
   onSelect: (type: WisemanType) => void;
   disabled?: boolean;
-}
-
-const WISEMAN_ORDER: WisemanType[] = ['default', 'sushi', 'wangyangming', 'socrates'];
-
-export function WisemanSelector({ selected, onSelect, disabled }: WisemanSelectorProps) {
+}) {
   return (
-    <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-      {WISEMAN_ORDER.map((type) => {
+    <div
+      className="grid grid-cols-2 gap-2 sm:flex sm:gap-2"
+      role="radiogroup"
+      aria-label="选择对话人格"
+    >
+      {ORDER.map((type) => {
         const meta = PERSONA_META[type];
-        const isSelected = selected === type;
+        const active = selected === type;
         return (
           <button
             key={type}
-            onClick={() => onSelect(type)}
+            type="button"
+            role="radio"
+            aria-checked={active}
             disabled={disabled}
+            onClick={() => onSelect(type)}
+            title={meta.description}
             className={cn(
-              'flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all border',
-              isSelected
-                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] shadow-sm'
-                : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:border-[var(--warm)] hover:text-[var(--foreground)]'
+              'flex-shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 min-h-11 rounded-full border text-sm transition-colors',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--warm-ink)] focus-visible:ring-offset-2',
+              active
+                ? 'bg-[var(--primary)] border-[var(--primary)] text-white'
+                : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]',
+              disabled && 'opacity-60 cursor-not-allowed',
             )}
           >
-            <span>{meta.icon}</span>
-            <span className="hidden sm:inline">{meta.name.split('·')[0]}</span>
-            <span className="sm:hidden">{type === 'default' ? '知心' : meta.name.split('·')[0]}</span>
+            <PersonaIcon type={type} className="w-3.5 h-3.5" />
+            {meta.shortName}
           </button>
         );
       })}
     </div>
   );
-}
-
-export function getWisemanIntro(wisemanType: WisemanType): string {
-  return PERSONA_META[wisemanType].introMessage;
 }

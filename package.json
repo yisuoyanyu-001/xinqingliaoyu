@@ -1,21 +1,24 @@
 {
   "name": "zhixin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "check:bundle": "node tools/check-bundle.mjs",
+    "proxy:dev": "node server/index.mjs",
+    "worker:dev": "npx wrangler dev --config worker/wrangler.toml",
+    "worker:deploy": "npx wrangler deploy --config worker/wrangler.toml",
+    "worker:secret": "npx wrangler secret put DEEPSEEK_API_KEY --config worker/wrangler.toml",
+    "e2e": "node tools/e2e.mjs"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.12.0",
-    "@supabase/supabase-js": "^2.110.2",
     "clsx": "^2.1.1",
-    "dayjs": "^1.11.21",
     "lucide-react": "^1.24.0",
     "next": "16.2.10",
-    "openai": "^6.46.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.9.2",

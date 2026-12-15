@@ -1,103 +1,136 @@
 'use client';
 
-import { useCallback } from 'react';
-import { useChatStore } from '@/store/chat';
-import { streamChat } from '@/lib/ai/browser-client';
-import { getSystemPrompt } from '@/lib/ai/prompts';
-import type { WisemanType } from '@/lib/types';
+// ============================================================
+// 知心 (ZhiXin) — 对话流程
+// 发送 → 流式回复 →（并行）情绪分析 + 记忆提取
+// ============================================================
 
-function getUser() {
-  try { const r = localStorage.getItem('zhixin_user'); return r ? JSON.parse(r) : null; } catch { return null; }
+import { useCallback } from 'react';
+import { abortActiveStream, setActiveAbort, useChatStore } from '@/store/chat';
+import { streamChat, type ChatMessage } from '@/lib/ai/client';
+import { buildSystemPrompt } from '@/lib/ai/prompts';
+import { analyzeEmotion } from '@/lib/emotion';
+import { extractMemory, memoriesForPrompt } from '@/lib/memory';
+import { detectCrisis } from '@/lib/crisis';
+import type { Message } from '@/lib/types';
+
+/** 传给模型的历史轮数（user + assistant 合计） */
+const HISTORY_LIMIT = 12;
+
+async function afterTurn(userMessage: Message): Promise<void> {
+  try {
+    const analysis = await analyzeEmotion(userMessage.content, userMessage.moodHint);
+    if (analysis) {
+      useChatStore.getState().updateMessage(userMessage.id, {
+        emotionTags: [analysis.primaryEmotion, ...analysis.secondaryEmotions].slice(0, 3),
+      });
+    }
+    await extractMemory(useChatStore.getState().messages);
+  } catch {
+    // 增强功能失败不影响对话
+  }
 }
 
-function saveConversationMeta(convId: string, wisemanType: WisemanType, title: string, messageCount: number) {
-  try {
-    const convs = JSON.parse(localStorage.getItem('zhixin_conversations') || '[]');
-    // Update existing or add new
-    const existing = convs.findIndex((c: { id: string }) => c.id === convId);
-    const entry = {
-      id: convId,
-      wiseman_type: wisemanType,
-      title: title.slice(0, 50),
-      updated_at: new Date().toISOString(),
-      messageCount,
-    };
-    if (existing >= 0) {
-      convs[existing] = entry;
-    } else {
-      convs.unshift(entry);
-    }
-    // Keep last 200 conversations
-    localStorage.setItem('zhixin_conversations', JSON.stringify(convs.slice(0, 200)));
-    // Notify sidebar to refresh
-    window.dispatchEvent(new Event('zhixin:conv-updated'));
-  } catch { /* ignore */ }
+async function streamReply(userMessage: Message, analyzeAfter = true): Promise<void> {
+  const store = useChatStore.getState();
+  if (!store.conversationId) return;
+
+  const crisis = detectCrisis(userMessage.content);
+  store.setCrisis(crisis);
+  store.startStreaming();
+
+  const controller = new AbortController();
+  setActiveAbort(controller);
+
+  const history: ChatMessage[] = store.messages
+    .filter((m) => m.role !== 'system' && !m.failed && m.content.trim().length > 0)
+    .slice(-HISTORY_LIMIT)
+    .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
+
+  const system = buildSystemPrompt(store.wisemanType, {
+    memories: crisis ? [] : memoriesForPrompt(),
+    crisis,
+  });
+
+  await streamChat([{ role: 'system', content: system }, ...history], {
+    signal: controller.signal,
+    onChunk: (chunk) => useChatStore.getState().appendStreamChunk(chunk),
+    onDone: () => {
+      setActiveAbort(null);
+      const state = useChatStore.getState();
+      const failed = state.streamBuffer.trim().length === 0 && !state.stopped;
+      state.finalizeStream(crypto.randomUUID(), failed);
+      if (!crisis && analyzeAfter) void afterTurn(userMessage);
+    },
+    onError: () => {
+      setActiveAbort(null);
+      const state = useChatStore.getState();
+      state.finalizeStream(crypto.randomUUID(), !state.stopped);
+    },
+  });
 }
 
 export function useChat() {
-  const store = useChatStore();
+  const sendMessage = useCallback(
+    async (raw: string, options: { moodHint?: string } = {}) => {
+      const text = raw.trim();
+      if (!text) return;
 
-  const sendMessage = useCallback(async (content: string, wisemanType: WisemanType) => {
-    const user = getUser();
-    const convId = store.conversationId || crypto.randomUUID();
-    const userMsgId = crypto.randomUUID();
+      const state = useChatStore.getState();
+      if (state.isStreaming) return;
 
-    store.addMessage({
-      id: userMsgId, conversationId: convId,
-      role: 'user', content, createdAt: new Date().toISOString(),
-    });
+      const conversationId = state.conversationId ?? crypto.randomUUID();
+      if (!state.conversationId) state.setConversationId(conversationId);
 
-    // If this is a new conversation, set its ID now
-    if (!store.conversationId) {
-      store.setConversationId(convId);
-    }
+      const message: Message = {
+        id: crypto.randomUUID(),
+        conversationId,
+        role: 'user',
+        content: text.slice(0, 4000),
+        createdAt: new Date().toISOString(),
+        moodHint: options.moodHint,
+      };
 
-    store.startStreaming();
+      state.addMessage(message);
+      await streamReply(message);
+    },
+    [],
+  );
 
-    // Build messages for AI
-    const systemPrompt = getSystemPrompt(wisemanType || 'default');
-    const aiMessages = [
-      { role: 'system' as const, content: systemPrompt },
-      { role: 'user' as const, content },
-    ];
+  const stop = useCallback(() => {
+    useChatStore.getState().markStopped();
+    abortActiveStream();
+  }, []);
 
-    await streamChat(aiMessages, {
-      onChunk(chunk: string) {
-        store.appendStreamChunk(chunk);
-      },
-      onDone(fullResponse: string) {
-        const msgId = crypto.randomUUID();
+  const retry = useCallback(async () => {
+    const state = useChatStore.getState();
+    if (state.isStreaming) return;
 
-        // Save conversation metadata to localStorage
-        const msgCount = store.messages.length + 1; // +1 for the assistant message about to be added
-        saveConversationMeta(convId, wisemanType, content, msgCount);
+    const messages = [...state.messages];
+    while (messages.length > 0 && messages[messages.length - 1].failed) messages.pop();
+    const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+    if (!lastUser) return;
 
-        // Track mood
-        if (user) {
-          try {
-            const moods = JSON.parse(localStorage.getItem('zhixin_moods') || '[]');
-            const today = new Date().toISOString().split('T')[0];
-            moods.push({ id: crypto.randomUUID(), user_id: user.id, date: today, mood_score: 6, emotion_tags: [wisemanType] });
-            localStorage.setItem('zhixin_moods', JSON.stringify(moods));
+    state.setMessages(messages);
+    await streamReply(lastUser);
+  }, []);
 
-            // First chat milestone
-            const milestones = JSON.parse(localStorage.getItem('zhixin_milestones') || '[]');
-            if (!milestones.find((m: Record<string, unknown>) => m.milestone_type === 'first_chat')) {
-              milestones.push({ id: crypto.randomUUID(), user_id: user.id, title: '第一次对话', description: '你迈出了自我探索的第一步', milestone_type: 'first_chat', date: today });
-              localStorage.setItem('zhixin_milestones', JSON.stringify(milestones));
-            }
-          } catch { /* ignore */ }
-        }
+  /** 重新生成最后一条回复：不新增用户消息、不重复记一次情绪 */
+  const regenerate = useCallback(async () => {
+    const state = useChatStore.getState();
+    if (state.isStreaming) return;
 
-        store.finalizeStream(msgId, convId);
-      },
-      onError(err: Error) {
-        console.error('DeepSeek error:', err);
-        store.appendStreamChunk('\n\n[抱歉，回复生成失败了。请稍后再试。]');
-        store.finalizeStream(crypto.randomUUID(), convId);
-      },
-    });
-  }, [store]);
+    const messages = [...state.messages];
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== 'assistant') return;
 
-  return { sendMessage };
+    messages.pop();
+    const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+    if (!lastUser) return;
+
+    state.setMessages(messages);
+    await streamReply(lastUser, false);
+  }, []);
+
+  return { sendMessage, stop, retry, regenerate };
 }

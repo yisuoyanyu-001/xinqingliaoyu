@@ -24,19 +24,33 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
-
-      - name: Create API key file
-        run: |
-          mkdir -p lib/ai
-          echo "export const DEEPSEEK_API_KEY = '${{ secrets.DEEPSEEK_API_KEY }}';" > lib/ai/api-key.ts
-          echo "export const DEEPSEEK_BASE_URL = 'https://api.deepseek.com';" >> lib/ai/api-key.ts
+          node-version: "22"
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check proxy URL is configured
+        run: |
+          if [ -z "${{ vars.AI_PROXY_URL }}" ]; then
+            echo "::warning::仓库变量 AI_PROXY_URL 未设置，构建产物将无法连接 AI（页面会显示提示）。"
+          fi
+
       - name: Build
-        run: npx next build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          # 在 Settings → Secrets and variables → Actions → Variables 里配置
+          NEXT_PUBLIC_AI_PROXY_URL: ${{ vars.AI_PROXY_URL }}
+
+      - name: Check bundle for leaked secrets
+        run: npm run check:bundle
 
       - name: Setup Pages
         uses: actions/configure-pages@v4

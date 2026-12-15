@@ -13,38 +13,59 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-warm: var(--warm);
+  --color-warm-ink: var(--warm-ink);
   --color-calm: var(--calm);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 :root {
   --background: #faf8f5;
-  --foreground: #2d2b28;
+  --foreground: #2b2926;
   --primary: #8b6f5e;
   --primary-foreground: #ffffff;
-  --muted: #f5f0eb;
-  --muted-foreground: #8c8882;
+  --muted: #f2ece6;
+  /* 5.5:1 on --background，正文小字也达标 */
+  --muted-foreground: #6b6660;
   --card: #ffffff;
-  --card-foreground: #2d2b28;
-  --border: #e8e2da;
-  --accent: #f0ebe4;
-  --accent-foreground: #5c554d;
+  --card-foreground: #2b2926;
+  --border: #e6dfd6;
+  --accent: #efe9e1;
+  --accent-foreground: #4f4a44;
+  /* 装饰用的暖金 */
   --warm: #d4a574;
-  --calm: #7a9e8a;
+  /* 文本/图标用的深暖金，4.8:1 */
+  --warm-ink: #9a6428;
+  --calm: #6f927e;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbar */
+::selection {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+/* 键盘焦点始终可见 */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--warm-ink);
+  outline-offset: 2px;
+}
+
+/* 自定义滚动条 */
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -53,21 +74,14 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted-foreground);
 }
 
-/* Smooth transitions */
-* {
-  transition-property: background-color, border-color, opacity;
-  transition-duration: 200ms;
-  transition-timing-function: ease-in-out;
-}
-
-/* Typing animation dots */
+/* 打字点 */
 @keyframes typing-dot {
   0%, 60%, 100% {
     opacity: 0.3;
@@ -91,7 +105,7 @@ body {
   animation-delay: 0.4s;
 }
 
-/* Fade in animation for messages */
+/* 消息淡入 */
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -104,5 +118,16 @@ body {
 }
 
 .animate-fade-in-up {
-  animation: fade-in-up 300ms ease-out;
+  animation: fade-in-up 240ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

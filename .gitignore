@@ -37,10 +37,18 @@ yarn-error.log*
 
 # local caches
 /.npm-cache
+/.npm-cache-mirror
 /.wrangler
 /.chrome-e2e
+/.chrome-persona
+/.chrome-ui
+/.chrome-audit
+/.chrome-measure
+/ui-shots
 /shots-v2
 /e2e-report.json
+/ui-checks.json
+/persona-report.json
 
 # typescript
 *.tsbuildinfo

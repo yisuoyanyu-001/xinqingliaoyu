@@ -83,3 +83,30 @@
 - 看板仍使用 Recharts（约 356KB），本轮未替换为手写 SVG——优先保证图表交互与视觉一致；后续可做。
 - `tools/ui-check.mjs` 为新增的界面回归脚本，本轮结果 **10/10**。
 - 以上改动后：`typecheck` / `lint` 0 error，`build` 成功，`tools/e2e.mjs` 16/16，`tools/ui-check.mjs` 10/10。
+
+---
+
+# 第三轮：上线到公网
+
+| 项 | 状态 |
+|---|---|
+| 前端 | 推送到 GitHub `main`，由 Actions 部署到 GitHub Pages：<https://yisuoyanyu-001.github.io/xinqingliaoyu/> |
+| 代理 | Cloudflare Pages Functions：`https://zhixin-ai-proxy.pages.dev` |
+| 密钥 | 仅存于 Cloudflare Pages 项目的 `DEEPSEEK_API_KEY` secret |
+| 为什么不用 Worker | `*.workers.dev` 在部分网络不可达；`pages.dev` 可用。Worker 部署已删除，源码保留在 `worker/` |
+| 构建配置 | `deploy.yml` 默认指向 Pages 代理；仓库变量 `AI_PROXY_URL` 可选覆盖 |
+
+验证（2026-12-18）：
+
+- `https://zhixin-ai-proxy.pages.dev/health` → `{"ok":true,"configured":true}`
+- 线上 E2E（无头 Chrome）：**16/16** —— 登录、流式回复、多轮上下文、情绪落库、长期记忆、跨会话记忆、危机卡片、看板
+- 线上产物扫描：16 个 chunk，无 `sk-` 密钥、无 `api.deepseek.com` 直连
+- 旧链接 `/chat` 已 301 到 `/chat/`
+
+**待办：轮换 DeepSeek 密钥**（旧 key 曾随旧站点公开）。轮换后更新 Pages secret 并重新部署：
+
+```bash
+npx wrangler pages secret put DEEPSEEK_API_KEY --project-name zhixin-ai-proxy
+cd pages-proxy
+npx wrangler pages deploy public --project-name zhixin-ai-proxy --branch main
+```

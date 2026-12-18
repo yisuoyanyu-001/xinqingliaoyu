@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const CHROME =
   process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const BASE = 'http://localhost:3100/xinqingliaoyu';
+const BASE = process.env.E2E_BASE || 'http://localhost:3100/xinqingliaoyu';
 const OUT = 'shots-v2';
 const PROFILE = path.resolve(process.env.E2E_PROFILE || '.chrome-e2e');
 

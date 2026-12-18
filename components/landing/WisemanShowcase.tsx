@@ -73,6 +73,18 @@ export function WisemanShowcase() {
             );
           })}
         </div>
+
+        <p className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)]">
+          <span>还有：</span>
+          {(
+            ['kongzi', 'laozi', 'zhuangzi', 'taoyuanming', 'luxun'] as WisemanType[]
+          ).map((type) => (
+            <span key={type} className="inline-flex items-center gap-1">
+              <PersonaIcon type={type} className="w-3.5 h-3.5 text-[var(--warm-ink)]" />
+              {PERSONA_META[type].shortName}
+            </span>
+          ))}
+        </p>
       </div>
     </section>
   );

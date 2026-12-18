@@ -110,3 +110,18 @@ npx wrangler pages secret put DEEPSEEK_API_KEY --project-name zhixin-ai-proxy
 cd pages-proxy
 npx wrangler pages deploy public --project-name zhixin-ai-proxy --branch main
 ```
+
+---
+
+# 第四轮：人格扩展（九种人格）
+
+| 项 | 内容 |
+|---|---|
+| 新增智者 | 孔子（仁礼模式）、老子（无为模式）、庄子（逍遥模式）、陶渊明（归园模式）、鲁迅（清醒模式） |
+| 人格提示词 | 每位都有独立的对话哲学、语气、示例追问与「不做什么」的边界，并与通用安全规则叠加 |
+| 选择器改造 | 原 2×2 网格在 9 项时会过载，改为「当前人格触发器 + 下拉列表」：桌面 4 列、移动 2 列，支持方向键、Esc、点击外部关闭，打开时聚焦当前项 |
+| 落地页 | Hero 与「另一种声音」区块补充新智者；文案改为「八位智者」 |
+| 元数据 | title/description/keywords 与 README 同步更新 |
+| 回归 | `tools/ui-check.mjs` 扩展为 14 项：9 个人格全部在视口内、可切换、无横向溢出 |
+
+验证（2026-12-18）：`typecheck` / `lint` 0 error，`build` 成功，界面回归 **14/14**；部署后线上 E2E **16/16**，并抽样验证了孔子 / 老子 / 庄子的人格回复。

@@ -17,8 +17,8 @@ const FEATURES = [
   },
   {
     icon: Landmark,
-    title: '千年智者',
-    description: '苏轼的豁达、王阳明的内省、苏格拉底的诘问。',
+    title: '八位智者',
+    description: '孔子、老子、庄子、苏轼、王阳明、苏格拉底……八种看问题的角度。',
   },
 ];
 
@@ -46,7 +46,7 @@ export function HeroSection() {
 
         <p className="mt-6 text-base sm:text-lg text-[var(--muted-foreground)] max-w-xl mx-auto leading-relaxed">
           知心会按天记下你的心情，把你说过的重要的事留在记忆里；
-          需要另一个视角时，还能请来苏轼、王阳明或苏格拉底。
+          需要另一个视角时，还能请来孔子、老子、庄子、苏轼、王阳明、苏格拉底……
         </p>
 
         <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">

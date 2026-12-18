@@ -2,7 +2,16 @@
 // 知心 (ZhiXin) — Shared types
 // ============================================================
 
-export type WisemanType = 'default' | 'sushi' | 'wangyangming' | 'socrates';
+export type WisemanType =
+  | 'default'
+  | 'sushi'
+  | 'wangyangming'
+  | 'socrates'
+  | 'kongzi'
+  | 'laozi'
+  | 'zhuangzi'
+  | 'taoyuanming'
+  | 'luxun';
 
 export type MessageRole = 'user' | 'assistant' | 'system';
 

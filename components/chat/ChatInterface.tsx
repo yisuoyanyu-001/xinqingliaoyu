@@ -95,25 +95,22 @@ export function ChatInterface() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--card)]/60">
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
-          <div className="flex items-center justify-between md:order-2 md:flex-none">
-            <span className="text-xs text-[var(--muted-foreground)] md:hidden">选择人格</span>
-            <Link
-              href="/privacy#crisis"
-              className="inline-flex items-center gap-1 min-h-9 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline underline-offset-2"
-            >
-              <LifeBuoy className="w-3.5 h-3.5" aria-hidden="true" />
-              需要帮助
-            </Link>
-          </div>
-          <div className="md:flex-1 md:min-w-0 md:order-1">
+      <div className="relative px-4 py-3 border-b border-[var(--border)] bg-[var(--card)]/60">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <WisemanSelector
               selected={wisemanType}
               onSelect={(type: WisemanType) => setWisemanType(type)}
               disabled={isStreaming}
             />
           </div>
+          <Link
+            href="/privacy#crisis"
+            className="flex-shrink-0 inline-flex items-center gap-1 min-h-9 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline underline-offset-2"
+          >
+            <LifeBuoy className="w-3.5 h-3.5" aria-hidden="true" />
+            需要帮助
+          </Link>
         </div>
       </div>
 

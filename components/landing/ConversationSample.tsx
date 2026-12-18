@@ -85,7 +85,7 @@ export function ConversationSample() {
 
         <p className="text-xs text-center mt-4 text-[var(--muted-foreground)]">
           它会记住重要的事，也分得清“这次对话记得”和“真的长期记得”。
-          需要别的视角时，切到苏轼、王阳明或苏格拉底，语气和思路会完全不同。
+          需要别的视角时，还有孔子、老子、庄子、陶渊明、鲁迅等八位智者可选，语气和思路会完全不同。
         </p>
       </div>
     </section>

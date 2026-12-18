@@ -184,6 +184,13 @@ await shot('02-login');
 await goto(`${BASE}/chat/`, 2600);
 await shot('03-chat-empty-desktop');
 
+// 桌面端：打开人格选择器并截图
+await ev(`document.querySelector('button[aria-haspopup="listbox"]')?.click()`);
+await sleep(400);
+await shot('03b-chat-picker-desktop');
+await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+await sleep(200);
+
 // 只有对话、没有心情记录 → 看板引导态
 await ev(seed(true));
 await goto(`${BASE}/dashboard/`, 3200);
@@ -210,18 +217,15 @@ await shot('07-mobile-landing');
 await goto(`${BASE}/chat/`, 3000);
 
 const chipInfo = await ev(`(() => {
-  const chips = [...document.querySelectorAll('[role="radio"]')].map((el) => {
-    const r = el.getBoundingClientRect();
-    return { label: el.innerText.trim(), x: Math.round(r.x), right: Math.round(r.right), visible: r.left >= 0 && r.right <= window.innerWidth + 1 };
-  });
+  const trigger = document.querySelector('button[aria-haspopup="listbox"]');
+  const tr = trigger ? trigger.getBoundingClientRect() : null;
   const mood = [...document.querySelectorAll('[aria-pressed]')].map((el) => { const r = el.getBoundingClientRect(); return { label: el.innerText.trim(), w: Math.round(r.width), h: Math.round(r.height) }; });
   const send = document.querySelector('button[aria-label="发送"]');
   const sr = send ? send.getBoundingClientRect() : null;
   const menu = document.querySelector('button[aria-label="打开侧边栏"]');
   const mr = menu ? menu.getBoundingClientRect() : null;
   return {
-    chips,
-    allVisible: chips.every((c) => c.visible),
+    trigger: tr ? { w: Math.round(tr.width), h: Math.round(tr.height) } : null,
     overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
     mood,
     send: sr ? { w: Math.round(sr.width), h: Math.round(sr.height) } : null,
@@ -230,11 +234,44 @@ const chipInfo = await ev(`(() => {
     hasLiveStatus: !!document.querySelector('[aria-live="polite"].sr-only'),
   };
 })()`);
-check('移动端 4 个人格全部可见', chipInfo.allVisible, JSON.stringify(chipInfo.chips));
 check('移动端无横向溢出', chipInfo.overflowX === false);
 check('发送按钮 ≥44', !!chipInfo.send && chipInfo.send.w >= 44 && chipInfo.send.h >= 44, JSON.stringify(chipInfo.send));
 check('对话流式不重复播报', chipInfo.logLive === 'off' && chipInfo.hasLiveStatus, `aria-live=${chipInfo.logLive}`);
+check('人格选择器 ≥44', !!chipInfo.trigger && chipInfo.trigger.h >= 44, JSON.stringify(chipInfo.trigger));
 await shot('08-mobile-chat-history');
+
+// 打开人格选择器，检查 9 个人格是否全部可见、可切换
+await ev(`document.querySelector('button[aria-haspopup="listbox"]')?.click()`);
+await sleep(400);
+const picker = await ev(`(() => {
+  const list = document.querySelector('#persona-listbox');
+  const box = list ? list.getBoundingClientRect() : null;
+  const options = [...document.querySelectorAll('[role="option"]')].map((el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      label: el.innerText.trim().split(String.fromCharCode(10))[0],
+      visible: !!box && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.left >= 0 && r.right <= window.innerWidth + 1,
+    };
+  });
+  return {
+    count: options.length,
+    allVisible: options.length > 0 && options.every((o) => o.visible),
+    labels: options.map((o) => o.label),
+    overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+  };
+})()`);
+check('人格列表有 9 项', picker.count === 9, `count=${picker.count} ${JSON.stringify(picker.labels)}`);
+check('9 个人格全部在视口内', picker.allVisible, JSON.stringify(picker.labels));
+check('打开列表不产生横向溢出', picker.overflowX === false);
+await shot('08b-mobile-picker');
+
+await ev(`(() => {
+  const el = [...document.querySelectorAll('[role="option"]')].find((x) => x.innerText.includes('孔子'));
+  el?.click();
+})()`);
+await sleep(300);
+const selectedLabel = await ev(`document.querySelector('button[aria-haspopup="listbox"]')?.innerText || ''`);
+check('可切换人格（孔子）', selectedLabel.includes('孔子'), selectedLabel.slice(0, 40));
 
 // 侧栏抽屉
 await ev(`document.querySelector('button[aria-label="打开侧边栏"]')?.click()`);

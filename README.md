@@ -113,7 +113,9 @@ tools/                本地验证脚本（静态服务器 + 无头浏览器 E2E
 | 看板 | ✅ 心情分数、Recharts 趋势图、真实标签 |
 | 前端密钥扫描 | ✅ 产物中无 `sk-` 密钥、无 `api.deepseek.com` |
 
-`tools/ui-check.mjs` 做界面回归，最近一次 10/10 通过：390px 下 4 个人格全部可见、无横向溢出、发送键 44px、看板半空状态走引导态、流式输出不重复播报。
+`tools/ui-check.mjs` 做界面回归，最近一次 **14/14** 通过：9 个人格全部在视口内、可切换、无横向溢出、发送键 44px、看板半空状态走引导态、流式输出不重复播报。
+
+`tools/persona-check.mjs` 会依次切到五位新智者各问一句，最近一次 **5/5** 返回了各自风格的回复：孔子先问清关系，老子借水讲“绕过去”，庄子讲寓言，陶渊明聊日常，鲁迅直接点破“敏感”背后的处境。
 
 上线后对公网站点再跑一遍 E2E：**16/16**（2026-12-18，`https://yisuoyanyu-001.github.io/xinqingliaoyu/`）。
 
@@ -124,6 +126,7 @@ npm run build
 node tools/static-server.mjs          # :3100
 node tools/e2e.mjs                    # 需要先启动 proxy:dev
 node tools/ui-check.mjs               # 界面布局与无障碍断言
+node tools/persona-check.mjs          # 新人格抽样（默认本地，可设 E2E_BASE 指向线上）
 ```
 
 ## 已知限制

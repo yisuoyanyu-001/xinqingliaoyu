@@ -124,4 +124,4 @@ npx wrangler pages deploy public --project-name zhixin-ai-proxy --branch main
 | 元数据 | title/description/keywords 与 README 同步更新 |
 | 回归 | `tools/ui-check.mjs` 扩展为 14 项：9 个人格全部在视口内、可切换、无横向溢出 |
 
-验证（2026-12-18）：`typecheck` / `lint` 0 error，`build` 成功，界面回归 **14/14**；部署后线上 E2E **16/16**，并抽样验证了孔子 / 老子 / 庄子的人格回复。
+验证（2026-12-18）：`typecheck` / `lint` 0 error，`build` 成功，界面回归 **14/14**；部署后线上 E2E **16/16**，并用 `tools/persona-check.mjs` 对孔子 / 老子 / 庄子 / 陶渊明 / 鲁迅各抽样一条，**5/5** 保持了各自设定的说话方式。

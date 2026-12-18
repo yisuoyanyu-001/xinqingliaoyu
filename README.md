@@ -30,7 +30,7 @@
 
 ```mermaid
 flowchart LR
-  A[浏览器 Next.js 静态站] -->|POST /v1/chat| B[AI 代理<br/>Cloudflare Worker]
+  A[浏览器 Next.js 静态站] -->|POST /v1/chat| B[AI 代理<br/>Cloudflare Pages Functions]
   A -->|POST /v1/analyze| B
   B -->|Bearer 密钥| C[DeepSeek API]
   A --> D[(localStorage<br/>对话 / 心情 / 记忆)]
@@ -38,13 +38,15 @@ flowchart LR
 
 - **前端**：Next.js 16（App Router，`output: 'export'`）+ React 19 + TypeScript + Tailwind CSS 4 + Zustand
 - **图表**：Recharts
-- **代理**：Cloudflare Worker（`worker/`），负责转发、CORS 白名单、限流、参数收敛
-- **部署**：GitHub Pages（静态产物，零服务器成本）
+- **代理**：Cloudflare Pages Functions（`pages-proxy/`，线上），也可部署为 Cloudflare Worker（`worker/`），负责转发、CORS 白名单、限流、参数收敛
+- **部署**：GitHub Pages（静态产物，零服务器成本）+ Cloudflare Pages（代理）
 - **数据**：全部在浏览器 localStorage；不设账号、不落库
+
+> 线上代理用 `pages.dev` 而不是 `workers.dev`：后者在部分网络（包括国内）不可达。两者共用 `worker/src/core.js`。
 
 ### 为什么必须有代理
 
-模型密钥一旦进入前端 bundle，就等于公开。旧版本把 key 写进 `lib/ai/api-key.ts` 再打包，任何人打开控制台都能取用。现在浏览器只认识自己的代理地址 `NEXT_PUBLIC_AI_PROXY_URL`，密钥只存在于 Worker 的 secret 里。
+模型密钥一旦进入前端 bundle，就等于公开。旧版本把 key 写进 `lib/ai/api-key.ts` 再打包，任何人打开控制台都能取用。现在浏览器只认识自己的代理地址 `NEXT_PUBLIC_AI_PROXY_URL`，密钥只存在于代理的 secret 里。
 
 ## 本地运行
 
@@ -58,11 +60,11 @@ npm run dev                       # 终端 2：http://localhost:3000/xinqingliao
 
 打开 <http://localhost:3000/xinqingliaoyu/>。没有 API key 也能跑：对话会提示未连接 AI，其余功能（登录、历史、看板、隐私页）正常。
 
-> 本地代理与线上 Worker 共用 `worker/src/core.js`，所以 CORS、限流、长度上限在两边一致。
+> 本地代理与线上代理共用 `worker/src/core.js`，所以 CORS、限流、长度上限在两边一致。
 
 ## 部署
 
-见 [DEPLOY.md](./DEPLOY.md)。核心两步：部署 Worker、在仓库变量里填 `AI_PROXY_URL`。
+见 [DEPLOY.md](./DEPLOY.md)。线上代理已部署在 <https://zhixin-ai-proxy.pages.dev>，前端推送 `main` 后由 GitHub Actions 自动构建并部署；仓库变量 `AI_PROXY_URL` 可选，未设置时默认用线上代理。
 
 ## 目录结构
 
@@ -86,7 +88,8 @@ lib/
   use-stored.ts       用 useSyncExternalStore 订阅本地数据
   crisis.ts           危机关键词与求助资源
 store/chat.ts         对话状态
-worker/               Cloudflare Worker 代理（core.js 与本地共用）
+worker/               Cloudflare Worker 代理（core.js 与 Pages / 本地共用）
+pages-proxy/          Cloudflare Pages Functions 代理（线上，functions/ + public/）
 server/               本地 Node 代理
 tools/                本地验证脚本（静态服务器 + 无头浏览器 E2E / 界面回归）
 ```

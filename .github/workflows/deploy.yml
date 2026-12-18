@@ -36,18 +36,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Check proxy URL is configured
-        run: |
-          if [ -z "${{ vars.AI_PROXY_URL }}" ]; then
-            echo "::warning::仓库变量 AI_PROXY_URL 未设置，构建产物将无法连接 AI（页面会显示提示）。"
-          fi
-
       - name: Build
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-          # 在 Settings → Secrets and variables → Actions → Variables 里配置
-          NEXT_PUBLIC_AI_PROXY_URL: ${{ vars.AI_PROXY_URL }}
+          # 默认指向 Pages Functions 代理；如仓库变量 AI_PROXY_URL 存在则优先使用它
+          NEXT_PUBLIC_AI_PROXY_URL: ${{ vars.AI_PROXY_URL || 'https://zhixin-ai-proxy.pages.dev' }}
 
       - name: Check bundle for leaked secrets
         run: npm run check:bundle
